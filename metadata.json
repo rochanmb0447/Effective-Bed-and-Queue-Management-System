@@ -1,0 +1,6 @@
+{
+  "name": "Hospital Queueing and Bed Management System",
+  "description": "A clean, modern, and highly interactive healthcare dashboard for patient queueing, real-time bed allocation, doctor consultations, medicine inventory tracking, and AI-assisted priority prediction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
