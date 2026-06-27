@@ -11,6 +11,7 @@ import { AuthPage } from './components/AuthPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { DoctorDashboard } from './components/DoctorDashboard';
 import { PatientView } from './components/PatientView';
+import { PharmacyDashboard } from './components/PharmacyDashboard';
 
 function HospitalAppContent() {
   const { activeRole, isLoggedIn, loggedInRole } = useHospital();
@@ -32,11 +33,7 @@ function HospitalAppContent() {
     }
 
     // Role-based Access Control: Verify if the requested activeRole matches their actual authorized loggedInRole.
-    // 'admin' and 'receptionist' are allowed to share dashboards.
-    const isAuthorized = 
-      activeRole === loggedInRole || 
-      (activeRole === 'receptionist' && loggedInRole === 'admin') ||
-      (activeRole === 'admin' && loggedInRole === 'receptionist');
+    const isAuthorized = activeRole === loggedInRole || (activeRole === 'admin' && loggedInRole === 'admin');
 
     if (!isAuthorized) {
       // If trying to access a view they are not logged into, redirect to login for that specific role
@@ -46,8 +43,9 @@ function HospitalAppContent() {
 
     switch (activeRole) {
       case 'admin':
-      case 'receptionist':
         return <AdminDashboard />;
+      case 'pharmacy':
+        return <PharmacyDashboard />;
       case 'doctor':
         return <DoctorDashboard />;
       case 'patient':

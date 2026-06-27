@@ -22,6 +22,19 @@ export interface Patient {
   prescription?: string;
   admittedWard?: string;
   admittedBedId?: string;
+  medicalHistory?: {
+    date: string;
+    diagnosis: string;
+    doctor: string;
+    prescription?: string;
+    notes?: string;
+  }[];
+  appointments?: {
+    date: string;
+    department: string;
+    doctor: string;
+    status: 'Confirmed' | 'Rescheduled' | 'Pending';
+  }[];
 }
 
 export type BedType = 'ICU' | 'General' | 'Emergency';
@@ -58,7 +71,7 @@ export interface Medicine {
   location: string;
 }
 
-export type ActiveRole = 'landing' | 'login' | 'signup' | 'admin' | 'doctor' | 'patient' | 'receptionist';
+export type ActiveRole = 'landing' | 'login' | 'signup' | 'admin' | 'doctor' | 'patient' | 'pharmacy';
 
 export type AdminTab = 'dashboard' | 'patients' | 'queue' | 'beds' | 'doctors' | 'inventory' | 'analytics' | 'ai' | 'settings';
 

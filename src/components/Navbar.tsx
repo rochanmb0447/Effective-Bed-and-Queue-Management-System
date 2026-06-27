@@ -1,34 +1,10 @@
 import React, { useState } from 'react';
 import { useHospital } from '../context/HospitalContext';
-import { Activity, HeartPulse, User, Shield, Stethoscope, Clipboard, AlertTriangle, RefreshCw, ChevronDown, Bell } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { HeartPulse, User, AlertTriangle, RefreshCw } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { activeRole, setActiveRole, triggerEmergencySimulation, resetToDefault, currentPatientSession, isLoggedIn, loggedInRole, logout } = useHospital();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { activeRole, setActiveRole, triggerEmergencySimulation, resetToDefault, currentPatientSession, isLoggedIn, logout } = useHospital();
   const [notifTriggered, setNotifTriggered] = useState(false);
-
-  const roles = [
-    { id: 'admin', label: 'Admin', icon: Shield, color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
-    { id: 'doctor', label: 'Doctor', icon: Stethoscope, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-    { id: 'receptionist', label: 'Receptionist', icon: Clipboard, color: 'text-cyan-600 bg-cyan-50 border-cyan-200' },
-    { id: 'patient', label: 'Patient', icon: User, color: 'text-blue-600 bg-blue-50 border-blue-200' },
-  ];
-
-  const handleRoleSelect = (roleId: string) => {
-    if (!isLoggedIn) {
-      localStorage.setItem('hospital_preselected_role', roleId);
-      setActiveRole('login');
-    } else {
-      if (roleId === loggedInRole || (roleId === 'receptionist' && loggedInRole === 'admin') || (roleId === 'admin' && loggedInRole === 'receptionist')) {
-        setActiveRole(roleId as any);
-      } else {
-        localStorage.setItem('hospital_preselected_role', roleId);
-        logout();
-        setActiveRole('login');
-      }
-    }
-  };
 
   const handleSimulateEmergency = () => {
     triggerEmergencySimulation();
@@ -53,67 +29,8 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Dynamic Role Swapper Pill Grid */}
-        <div className="hidden lg:flex items-center gap-1.5 rounded-2xl bg-slate-100 p-1">
-          {roles.map((r) => {
-            const Icon = r.icon;
-            const isActive = activeRole === r.id;
-            return (
-              <button
-                key={r.id}
-                id={`navbar-role-${r.id}`}
-                onClick={() => handleRoleSelect(r.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
-              >
-                <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
-                {r.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Small Screen Role Menu Button */}
-        <div className="lg:hidden relative">
-          <button
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700"
-          >
-            Role: <span className="capitalize text-blue-600">{activeRole}</span>
-            <ChevronDown className="h-3 w-3" />
-          </button>
-          
-          <AnimatePresence>
-            {dropdownOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                className="absolute right-0 mt-2 w-48 rounded-xl border border-slate-100 bg-white p-1.5 shadow-xl"
-              >
-                {roles.map((r) => {
-                  const Icon = r.icon;
-                  return (
-                    <button
-                      key={r.id}
-                      onClick={() => {
-                        handleRoleSelect(r.id);
-                        setDropdownOpen(false);
-                      }}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                    >
-                      <Icon className="h-4 w-4 text-slate-400" />
-                      {r.label} View
-                    </button>
-                  );
-                })}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        {/* Spacer: keep layout balanced without role selection */}
+        <div className="flex-1" />
 
         {/* Actions section */}
         <div className="flex items-center gap-3">

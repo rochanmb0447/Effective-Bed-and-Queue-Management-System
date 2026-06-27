@@ -46,6 +46,8 @@ export const DoctorDashboard: React.FC = () => {
   const [showAdmissionSuccessModal, setShowAdmissionSuccessModal] = useState(false);
   const [showRxSuccessModal, setShowRxSuccessModal] = useState(false);
   const [successModalData, setSuccessModalData] = useState<{ patientName: string; detail: string; sector?: string; prevNum?: number; newNum?: number } | null>(null);
+  const [queueSearch, setQueueSearch] = useState('');
+  const [queuePriorityFilter, setQueuePriorityFilter] = useState<'All' | 'Emergency' | 'Senior Citizen' | 'Normal'>('All');
 
   // Active Doctor Information
   const currentDoctor = doctors.find(d => d.id === selectedDoctorId) || doctors[0];
@@ -264,15 +266,14 @@ export const DoctorDashboard: React.FC = () => {
   return (
     <div id="doctor-workspace" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       
-      {/* Selector of Active Doctor simulation */}
       <div className="mb-8 flex flex-wrap justify-between items-center gap-4 bg-white border border-slate-200/80 p-4 rounded-2xl shadow-sm">
         <div className="flex items-center gap-3">
           <span className="p-2.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-xl">
             <Stethoscope className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Medical Practitioner Dashboard</h1>
-            <p className="text-[10px] text-slate-500">Switch active doctor profiles to simulate departmental queues and enter prescriptions.</p>
+            <h1 className="text-xl font-bold text-slate-900">Doctor Portal</h1>
+            <p className="text-[10px] text-slate-500">Only your assigned patients and consultation tasks are shown here.</p>
           </div>
         </div>
 
@@ -286,16 +287,10 @@ export const DoctorDashboard: React.FC = () => {
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">Practitioner Profile:</span>
-            <select
-              value={selectedDoctorId}
-              onChange={(e) => setSelectedDoctorId(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500"
-            >
-              {doctors.map(d => (
-                <option key={d.id} value={d.id}>{d.name} ({d.specialty})</option>
-              ))}
-            </select>
+            <span className="text-xs font-semibold text-slate-500">Logged in as:</span>
+            <span className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+              {currentDoctor.name}
+            </span>
           </div>
         </div>
       </div>
@@ -349,7 +344,14 @@ export const DoctorDashboard: React.FC = () => {
                   All outpatient tokens served for this department!
                 </div>
               ) : (
-                doctorWaitingList.map((p, idx) => (
+                doctorWaitingList
+                  .filter((p) => {
+                    const searchLower = queueSearch.toLowerCase();
+                    const matchesSearch = p.name.toLowerCase().includes(searchLower) || p.tokenNumber.toLowerCase().includes(searchLower) || p.symptoms.toLowerCase().includes(searchLower);
+                    const matchesPriority = queuePriorityFilter === 'All' || p.priorityCategory === queuePriorityFilter;
+                    return matchesSearch && matchesPriority;
+                  })
+                  .map((p, idx) => (
                   <div key={p.id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-all">
                     <div className="space-y-1 pr-3 flex-grow">
                       <div className="flex items-center gap-1.5 flex-wrap">

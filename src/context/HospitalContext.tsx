@@ -43,6 +43,7 @@ const INITIAL_DOCTORS: Doctor[] = [
   { id: 'doc-3', name: 'Dr. Alisha Patel', specialty: 'Pediatrics', department: 'Pediatrics', roomNumber: 'Room 102', status: 'Active', todayPatientsCount: 18 },
   { id: 'doc-4', name: 'Dr. Marcus Vance', specialty: 'Orthopedics', department: 'Orthopedics', roomNumber: 'Room 108', status: 'On Break', todayPatientsCount: 6 },
   { id: 'doc-5', name: 'Dr. Elena Rostova', specialty: 'Emergency Medicine', department: 'Emergency', roomNumber: 'ER Bay A', status: 'Active', todayPatientsCount: 22 },
+  { id: 'doc-6', name: 'Dr. Nikhil Sharma', specialty: 'Internal Medicine', department: 'General OPD', roomNumber: 'Room 110', status: 'Active', todayPatientsCount: 11 },
 ];
 
 const INITIAL_MEDICINES: Medicine[] = [
@@ -53,6 +54,38 @@ const INITIAL_MEDICINES: Medicine[] = [
   { id: 'med-5', name: 'Metformin 500mg', category: 'Antidiabetics', stock: 30, unit: 'Tablets', minStockLimit: 75, location: 'Shelf C5' }, // Low stock alert
   { id: 'med-6', name: 'Albuterol Inhaler', category: 'Respiratory', stock: 15, unit: 'Inhalers', minStockLimit: 20, location: 'Inhaler Cabinet' }, // Low stock alert
   { id: 'med-7', name: 'Lisinopril 10mg', category: 'Cardiovascular', stock: 190, unit: 'Tablets', minStockLimit: 50, location: 'Shelf C3' },
+];
+
+const INITIAL_PRESCRIPTION_ORDERS: PrescriptionOrder[] = [
+  {
+    id: 'rx-1001',
+    patientId: 'p-6',
+    patientName: 'Clara Oswald',
+    patientToken: 'EMG-101',
+    doctorId: 'doc-5',
+    doctorName: 'Dr. Elena Rostova',
+    medicines: [
+      { medicineId: 'med-2', name: 'Amoxicillin 250mg', quantity: 3 },
+      { medicineId: 'med-1', name: 'Paracetamol 500mg', quantity: 5 },
+    ],
+    status: 'Packed',
+    prescriptionText: 'Amoxicillin 250mg x3 daily, Paracetamol 500mg as needed.',
+    createdTime: '2026-06-24T20:50:00-07:00'
+  },
+  {
+    id: 'rx-1002',
+    patientId: 'p-1',
+    patientName: 'Eleanor Vance',
+    patientToken: 'SNR-101',
+    doctorId: 'doc-2',
+    doctorName: 'Dr. Robert Chen',
+    medicines: [
+      { medicineId: 'med-7', name: 'Lisinopril 10mg', quantity: 1 },
+    ],
+    status: 'Pending',
+    prescriptionText: 'Lisinopril 10mg once daily.',
+    createdTime: '2026-06-24T21:55:00-07:00'
+  },
 ];
 
 const INITIAL_PATIENTS: Patient[] = [
@@ -69,6 +102,15 @@ const INITIAL_PATIENTS: Patient[] = [
     status: 'Waiting',
     registerTime: '2026-06-24T21:45:00-07:00',
     estimatedWaitTime: 12,
+    medicalHistory: [
+      { date: '2026-05-16', diagnosis: 'Hypertension', doctor: 'Dr. Robert Chen', prescription: 'Lisinopril 10mg', notes: 'Blood pressure stabilizing with medication.' },
+      { date: '2025-11-09', diagnosis: 'Arthritis', doctor: 'Dr. Marcus Vance', prescription: 'Ibuprofen 400mg', notes: 'Follow-up in 2 months.' },
+      { date: '2024-08-21', diagnosis: 'Seasonal flu', doctor: 'Dr. Sarah Jenkins', prescription: 'Paracetamol as needed', notes: 'Advised rest and hydration.' },
+    ],
+    appointments: [
+      { date: '2026-06-27 10:30 AM', department: 'Cardiology', doctor: 'Dr. Robert Chen', status: 'Confirmed' },
+      { date: '2026-07-02 02:00 PM', department: 'General OPD', doctor: 'Dr. Sarah Jenkins', status: 'Pending' },
+    ],
   },
   {
     id: 'p-2',
@@ -99,6 +141,13 @@ const INITIAL_PATIENTS: Patient[] = [
     doctorId: 'doc-2',
     doctorName: 'Dr. Robert Chen',
     estimatedWaitTime: 0,
+    medicalHistory: [
+      { date: '2025-12-12', diagnosis: 'Anxiety', doctor: 'Dr. Sarah Jenkins', prescription: 'Lifestyle changes', notes: 'Routine monitoring.' },
+      { date: '2024-03-02', diagnosis: 'Bronchitis', doctor: 'Dr. Elena Rostova', prescription: 'Albuterol inhaler', notes: 'Complete 7-day course.' },
+    ],
+    appointments: [
+      { date: '2026-07-05 09:00 AM', department: 'Cardiology', doctor: 'Dr. Robert Chen', status: 'Pending' },
+    ],
   },
   {
     id: 'p-4',
@@ -145,6 +194,12 @@ const INITIAL_PATIENTS: Patient[] = [
     admittedBedId: 'bed-emg-301',
     consultationNotes: 'Laceration cleaned and sutured (12 stitches). Admitted for 12 hours observation and IV antibiotics.',
     prescription: 'Amoxicillin 250mg x3 daily, Paracetamol 500mg as needed for pain.',
+    medicalHistory: [
+      { date: '2026-05-20', diagnosis: 'Deep cut repair', doctor: 'Dr. Sarah Jenkins', prescription: 'Wound dressing', notes: 'Follow-up in 3 days.' },
+    ],
+    appointments: [
+      { date: '2026-06-27 01:00 PM', department: 'Emergency', doctor: 'Dr. Elena Rostova', status: 'Confirmed' },
+    ],
   },
   {
     id: 'p-7',
@@ -181,6 +236,37 @@ const INITIAL_PATIENTS: Patient[] = [
     estimatedWaitTime: 0,
     consultationNotes: 'Migraine attack with visual symptoms. Administered subcutaneous triptan. Patient rested in dark room for 1 hour. Symptoms fully resolved.',
     prescription: 'Ibuprofen 400mg tablets as needed.',
+  },
+  {
+    id: 'p-9',
+    name: 'Mia Carter',
+    age: 26,
+    gender: 'Female',
+    phone: '+1 (555) 321-7654',
+    symptoms: 'Recurring abdominal cramps and nausea',
+    department: 'General OPD',
+    priorityCategory: 'Normal',
+    tokenNumber: 'OPD-106',
+    status: 'Waiting',
+    registerTime: '2026-06-24T22:30:00-07:00',
+    estimatedWaitTime: 28,
+  },
+  {
+    id: 'p-10',
+    name: 'Henry Walker',
+    age: 62,
+    gender: 'Male',
+    phone: '+1 (555) 432-1098',
+    symptoms: 'Weakness, fatigue, and dizziness when standing',
+    department: 'General OPD',
+    priorityCategory: 'Senior Citizen',
+    tokenNumber: 'SNR-102',
+    status: 'Waiting',
+    registerTime: '2026-06-24T22:35:00-07:00',
+    estimatedWaitTime: 8,
+    appointments: [
+      { date: '2026-06-27 11:15 AM', department: 'General OPD', doctor: 'Dr. Nikhil Sharma', status: 'Confirmed' },
+    ],
   }
 ];
 

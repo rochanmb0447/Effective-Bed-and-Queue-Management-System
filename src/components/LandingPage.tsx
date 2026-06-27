@@ -19,7 +19,7 @@ export const LandingPage: React.FC = () => {
   const features = [
     {
       title: 'Real-time Queue Monitoring',
-      description: 'Dynamic patient token tracking with emergency priority sorting, estimated wait times, and visual color cues.',
+      description: 'Patient token tracking with priority sorting, estimated wait times, and live updates for the hospital floor.',
       icon: Clock,
       color: 'bg-blue-50 text-blue-600 border-blue-100',
     },
@@ -81,11 +81,7 @@ export const LandingPage: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl max-w-3xl mx-auto"
           >
-            Smart Queueing and{' '}
-            <span className="bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent">
-              Bed Management
-            </span>{' '}
-            System
+            Efficient Bed and Queue Management
           </motion.h1>
 
           <motion.p
@@ -94,7 +90,7 @@ export const LandingPage: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed"
           >
-            Optimize clinical workflows, automate bed occupancy tracking, minimize emergency room bottlenecks, and predict symptom severity with a single, intelligent portal.
+            Optimizing patient flow, bed occupancy and pharmacy handoffs with a streamlined hospital command center.
           </motion.p>
 
           <motion.div
@@ -121,11 +117,15 @@ export const LandingPage: React.FC = () => {
             <button
               id="btn-landing-admin"
               onClick={() => {
-                document.getElementById('role-selection-portal')?.scrollIntoView({ behavior: 'smooth' });
+                if (isLoggedIn) {
+                  setActiveRole(loggedInRole ?? 'login');
+                } else {
+                  setActiveRole('login');
+                }
               }}
               className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-6 py-3 text-sm font-semibold text-slate-700 cursor-pointer shadow-sm active:scale-95 transition-all"
             >
-              Enter Dashboard Portal
+              Staff Portal Login
             </button>
           </motion.div>
         </div>
@@ -182,67 +182,6 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Role Selection Portal Section */}
-      <section id="role-selection-portal" className="py-16 bg-white border-y border-slate-200/80">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <div className="max-w-2xl mx-auto mb-10">
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 mb-3 uppercase tracking-wider">
-              Secure Gateways
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              CareFirst Digital Portal Access
-            </h2>
-            <p className="mt-2 text-sm text-slate-500 font-medium">
-              enriching lives at an affordable cost
-            </p>
-            <p className="mt-2 text-xs text-slate-400">
-              Please select your specific clinical role or profile card below to proceed to the secure credentials login screen.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-            {[
-              { id: 'patient', label: 'Patient Portal', desc: 'Check in, get real-time tokens, and monitor wait times', icon: Users, color: 'hover:border-blue-500 hover:ring-blue-500/10 text-blue-600 bg-blue-50/50 border-blue-100' },
-              { id: 'doctor', label: 'Doctor Workspace', desc: 'Call patients, write clinical notes, and manage prescriptions', icon: Stethoscope, color: 'hover:border-emerald-500 hover:ring-emerald-500/10 text-emerald-600 bg-emerald-50/50 border-emerald-100' },
-              { id: 'receptionist', label: 'Receptionist Desk', desc: 'Register walk-ins, triage queues, and check-in assistance', icon: Clipboard, color: 'hover:border-cyan-500 hover:ring-cyan-500/10 text-cyan-600 bg-cyan-50/50 border-cyan-100' },
-              { id: 'admin', label: 'Admin Dashboard', desc: 'Full bed tracking, medical stocks, and clinical performance', icon: Shield, color: 'hover:border-indigo-500 hover:ring-indigo-500/10 text-indigo-600 bg-indigo-50/50 border-indigo-100' },
-            ].map((role) => {
-              const Icon = role.icon;
-              return (
-                <button
-                  key={role.id}
-                  onClick={() => {
-                    if (isLoggedIn && (loggedInRole === role.id || (role.id === 'receptionist' && loggedInRole === 'admin') || (role.id === 'admin' && loggedInRole === 'receptionist'))) {
-                      setActiveRole(role.id as any);
-                    } else {
-                      localStorage.setItem('hospital_preselected_role', role.id);
-                      if (isLoggedIn) {
-                        logout();
-                      }
-                      setActiveRole('login');
-                    }
-                  }}
-                  className="flex flex-col text-left p-5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50/50 shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer group"
-                >
-                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${role.color} mb-4 transition-all duration-200`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                    {role.label}
-                  </h3>
-                  <p className="mt-2 text-[11px] text-slate-400 leading-relaxed flex-grow">
-                    {role.desc}
-                  </p>
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-blue-600 uppercase tracking-wider">
-                    <span>Secure Sign In</span>
-                    <ArrowRight className="h-3.5 w-3.5 transform group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       {/* Grid of Hospital Modules */}
       <section className="py-16 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -276,69 +215,6 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Role Switching Hackathon Showcase Box */}
-      <section className="py-8 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-r from-slate-900 to-indigo-950 p-8 text-white relative overflow-hidden shadow-xl">
-          <div className="absolute top-0 right-0 -z-10 h-64 w-64 rounded-full bg-indigo-500/10 blur-3xl" />
-          
-          <div className="max-w-xl text-left">
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/20 px-2.5 py-1 text-xs font-semibold text-indigo-300 mb-4">
-              Hackathon Demonstration Mode
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">How to Demo the Dynamic Reflection</h2>
-            <p className="mt-4 text-xs text-slate-300 leading-relaxed">
-              This system implements a single, unified client-side state engine. When you register a patient, trigger an emergency, consult, or allocate a bed, the results reflect instantly.
-            </p>
-
-            <ul className="mt-6 space-y-3.5 text-xs text-slate-200">
-              <li className="flex gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 font-bold">1</span>
-                <span>Go to <strong>Patient</strong> or click the <strong>Patient Self-Checkin</strong> button below to register a new patient. Choose symptoms like "chest pain" or "high fever".</span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 font-bold">2</span>
-                <span>Switch to <strong>Doctor</strong>. You will see your newly registered patient appear at the top of their queue. Click <strong>Call Next</strong>, write notes, and press <strong>Admit Patient</strong>.</span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 font-bold">3</span>
-                <span>Switch to <strong>Admin</strong> or <strong>Receptionist</strong> and visit the <strong>Bed Management</strong> ward view. You will see the patient occupying their allocated bed with a red indicator in real time!</span>
-              </li>
-            </ul>
-
-             <div className="mt-8 flex flex-wrap gap-4">
-               <button
-                 id="btn-landing-demo-admin"
-                 onClick={() => {
-                   if (isLoggedIn && (loggedInRole === 'admin' || loggedInRole === 'receptionist')) {
-                     setActiveRole('admin');
-                   } else {
-                     localStorage.setItem('hospital_preselected_role', 'admin');
-                     if (isLoggedIn) logout();
-                     setActiveRole('login');
-                   }
-                 }}
-                 className="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 text-xs font-semibold cursor-pointer active:scale-95 transition-all shadow-md shadow-indigo-600/20"
-               >
-                 Go to Admin Dashboard
-               </button>
-               <button
-                 id="btn-landing-demo-register"
-                 onClick={() => {
-                   if (isLoggedIn && loggedInRole === 'patient') {
-                     setActiveRole('patient');
-                   } else {
-                     if (isLoggedIn) logout();
-                     setActiveRole('signup');
-                   }
-                 }}
-                 className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 hover:border-slate-600 px-5 py-2.5 text-xs font-semibold cursor-pointer active:scale-95 transition-all"
-               >
-                 Register a Patient
-               </button>
-             </div>
-          </div>
-        </div>
-      </section>
 
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-8 mt-16">

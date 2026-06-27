@@ -30,6 +30,8 @@ export const AdminDashboard: React.FC = () => {
   const { patients, doctors, beds, activeRole } = useHospital();
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [patientSearch, setPatientSearch] = useState('');
+  const [queueSearch, setQueueSearch] = useState('');
+  const [queuePriorityFilter, setQueuePriorityFilter] = useState<'All' | 'Emergency' | 'Senior Citizen' | 'Normal'>('All');
 
   const departments = ['General OPD', 'Cardiology', 'Pediatrics', 'Orthopedics', 'Emergency'];
 
@@ -349,6 +351,31 @@ export const AdminDashboard: React.FC = () => {
               <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
                 <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-3">Intake Waiting Line Queue</h3>
                 
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-500 uppercase tracking-[0.2em] font-bold">
+                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    Queue controls
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      type="text"
+                      value={queueSearch}
+                      onChange={(e) => setQueueSearch(e.target.value)}
+                      placeholder="Search patient"
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-blue-500"
+                    />
+                    <select
+                      value={queuePriorityFilter}
+                      onChange={(e) => setQueuePriorityFilter(e.target.value as any)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-blue-500"
+                    >
+                      <option value="All">All priorities</option>
+                      <option value="Emergency">Emergency</option>
+                      <option value="Senior Citizen">Senior Citizen</option>
+                      <option value="Normal">Normal</option>
+                    </select>
+                  </div>
+                </div>
                 <div className="overflow-x-auto text-xs">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -363,6 +390,12 @@ export const AdminDashboard: React.FC = () => {
                     <tbody className="divide-y divide-slate-100">
                       {patients
                         .filter(p => p.status === 'Waiting')
+                        .filter(p => {
+                          const searchLower = queueSearch.toLowerCase();
+                          const matchesSearch = p.name.toLowerCase().includes(searchLower) || p.tokenNumber.toLowerCase().includes(searchLower) || p.department.toLowerCase().includes(searchLower);
+                          const matchesPriority = queuePriorityFilter === 'All' || p.priorityCategory === queuePriorityFilter;
+                          return matchesSearch && matchesPriority;
+                        })
                         .sort((a, b) => {
                           const priorityScore = { 'Emergency': 3, 'Senior Citizen': 2, 'Normal': 1 };
                           const scoreA = priorityScore[a.priorityCategory] || 0;
